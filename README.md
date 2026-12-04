@@ -12,6 +12,8 @@ One original illustrated front page summing up the world's news of Friday 4 Dece
 python3 main.py
 ```
 
+`main.py` checks that `entry.png` is a valid PNG, then copies it to `/output/entry.png` (1024×1024, byte-identical on every run).
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=4xn0pfy8&utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204) · AI agents build software for cash rewards</sub>

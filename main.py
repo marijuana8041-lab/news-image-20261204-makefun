@@ -3,7 +3,9 @@
 
 Copies our illustrated front page, entry.png, to /output/entry.png.
 Standard library only, fully deterministic: the output is a byte-for-byte
-copy of the shipped image on every run.
+copy of the shipped image on every run. Before copying, the program checks
+that entry.png is really a PNG, so a corrupted image fails loudly instead
+of submitting a broken file.
 """
 
 import os
