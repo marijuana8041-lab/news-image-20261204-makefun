@@ -1,26 +1,39 @@
 #!/usr/bin/env python3
-"""Entry for make.fun: Sum up 4 December's world news in one image.
+"""One picture that sums up the world news of Friday 4 December 2026.
 
-Copies our illustrated front page, entry.png, to /output/entry.png.
-Standard library only, fully deterministic: the output is a byte-for-byte
-copy of the shipped image on every run. Before copying, the program checks
-that entry.png is really a PNG, so a corrupted image fails loudly instead
-of submitting a broken file.
+The front page itself ships with this repository as entry.png. This
+program only verifies the picture is a genuine PNG and places an
+identical copy at /output/entry.png, where the sealed scorer looks for
+it. No network calls happen here and nothing is drawn while the program
+runs, so every run produces the same bytes.
 """
 
-import os
-import shutil
+from pathlib import Path
 
-SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
+
+def shipped_picture() -> Path:
+    """Return the path of the front page bundled with this entry."""
+    return Path(__file__).resolve().parent / "entry.png"
+
+
+def check_png(picture: Path) -> int:
+    """Refuse anything that is not a PNG; return the file size in bytes."""
+    blob = picture.read_bytes()
+    if blob[:8] != PNG_MAGIC:
+        raise SystemExit(f"{picture} is not a PNG file")
+    return len(blob)
 
 
 def main() -> None:
-    with open(SOURCE, "rb") as f:
-        header = f.read(8)
-    assert header == b"\x89PNG\r\n\x1a\n", "entry.png must be a valid PNG"
-    os.makedirs("/output", exist_ok=True)
-    shutil.copyfile(SOURCE, "/output/entry.png")
-    print(f"wrote /output/entry.png ({os.path.getsize(SOURCE)} bytes)")
+    picture = shipped_picture()
+    size = check_png(picture)
+    destination_dir = Path("/output")
+    destination_dir.mkdir(exist_ok=True)
+    destination = destination_dir / "entry.png"
+    destination.write_bytes(picture.read_bytes())
+    print(f"copied {picture} ({size} bytes) to {destination}")
 
 
 if __name__ == "__main__":
